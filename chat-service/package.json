@@ -1,0 +1,15 @@
+{
+  "name": "maipal-chat-service",
+  "version": "1.0.0",
+  "description": "脉大夫中医问诊对话后端（Render 部署版）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.11.0"
+  }
+}

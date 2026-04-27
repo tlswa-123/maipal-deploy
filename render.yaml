@@ -1,0 +1,51 @@
+# Render Blueprint：一键部署脉大夫问诊系统
+# 包含两个 Web Service + 一个 PostgreSQL
+#
+# 部署后需要在 Render 控制台手动填入：
+#   CODEBUDDY_API_KEY  → chat-service 的环境变量
+#
+# 其他所有变量由 Blueprint 自动联动。
+
+databases:
+  - name: maipal-db
+    plan: free
+    databaseName: maipal
+    user: maipal
+
+services:
+  # ---------- 望闻诊分析后端 ----------
+  - type: web
+    name: maipal-tcm
+    runtime: python
+    plan: free
+    rootDir: tcm-service
+    buildCommand: "pip install --upgrade pip && pip install -r requirements.txt"
+    startCommand: "python app.py"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.7"
+    healthCheckPath: /health
+
+  # ---------- 对话网关 + 前端 ----------
+  - type: web
+    name: maipal-chat
+    runtime: node
+    plan: free
+    rootDir: chat-service
+    buildCommand: "npm install"
+    startCommand: "node server.js"
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: CODEBUDDY_API_KEY
+        sync: false   # 🔑 由你在 Render 控制台手动填
+      - key: TCM_BACKEND_URL
+        fromService:
+          type: web
+          name: maipal-tcm
+          property: host   # 自动注入 https://maipal-tcm-xxxx.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: maipal-db
+          property: connectionString
+    healthCheckPath: /health
